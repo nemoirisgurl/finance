@@ -49,20 +49,13 @@ pip install -r requirements.txt
 ```
 
 ## Docker GUI
-Use Docker Desktop to run the PyQt GUI in a virtual desktop. From the project root, build the image and create a named volume for the SQLite database:
+Start Docker Desktop and make sure `.env` exists in the project root. Run the launcher from PowerShell:
 
 ```powershell
-docker build -t finance-app .
-docker volume create finance-data
+.\run_app.bat
 ```
 
-Start the app:
-
-```powershell
-docker run --rm -p 127.0.0.1:6080:6080 -v finance-data:/app/database finance-app
-```
-
-Open [http://localhost:6080/vnc.html?autoconnect=true&resize=scale](http://localhost:6080/vnc.html?autoconnect=true&resize=scale) in a browser. The app opens maximized on a 1920x1080 virtual desktop. The port is bound to localhost only, and the named volume keeps the SQLite database when the container stops. Press `Ctrl+C` in the terminal to stop it.
+The launcher builds the image and starts the app with a persistent database volume. Open [http://localhost:6080/vnc.html?autoconnect=true&resize=scale](http://localhost:6080/vnc.html?autoconnect=true&resize=scale) in a browser. The app opens maximized on a 1920x1080 virtual desktop; the port is bound to localhost only. Press `Ctrl+C` in the launcher window to stop it.
 
 ### AI Assistant
 The AI Assistant sends your prompt, all-time totals, the 12 most recent monthly summaries, and up to 200 recent transactions to OpenAI. Create `.env` file in the project root and use your OpenAI key:
@@ -71,11 +64,7 @@ The AI Assistant sends your prompt, all-time totals, the 12 most recent monthly 
 OPENAI_API_KEY=your-openai-api-key
 ```
 
-Start the container with the env file:
-
-```powershell
-docker run --rm --env-file .env -p 127.0.0.1:6080:6080 -v finance-data:/app/database finance-app
-```
+The launcher passes `.env` to the container automatically.
 
 The default model is `gpt-4o-mini`. You can optionally set `OPENAI_MODEL` in the same `.env` file. Keep `.env` private; it is excluded from Git and the Docker build context. Do not put API keys in the Dockerfile.
 
@@ -88,23 +77,7 @@ python app.py
 
 The app loads `.env` automatically. The AI Assistant is part of the GUI app (`app.py`); `main.py` is the separate terminal interface.
 
-If port 6080 is already in use, list the container using it:
-
-```powershell
-docker ps --filter "publish=6080"
-```
-
-The output includes `CONTAINER ID` and `NAMES`; use either value to stop it:
-
-```powershell
-docker stop CONTAINER_NAME_OR_ID
-```
-
-Alternatively, publish a different host port, such as `6081`, and open `http://localhost:6081/vnc.html`:
-
-```powershell
-docker run --rm -p 127.0.0.1:6081:6080 -v finance-data:/app/database finance-app
-```
+If port 6080 is already in use, the launcher shows the container and asks whether to stop it before continuing. Choose `N` to leave it running and exit.
 
 ## Usage
 Run the application from the **root directory** (*/finance):
