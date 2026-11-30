@@ -2,6 +2,7 @@ import database.database as db
 import helpers.helpers as hlp
 from datetime import date
 import sys
+from openai import OpenAIError
 from PyQt6.QtWidgets import (
     QApplication,
     QMainWindow,
@@ -29,6 +30,52 @@ from PyQt6.QtGui import QIcon
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from PyQt6.QtCore import Qt, QDate
 
+class AIAssistant(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("AI Assistant")
+        self.resize(600, 400)
+
+        self.layout = QVBoxLayout()
+        self.layout.setContentsMargins(24, 24, 24, 24)
+        self.layout.setSpacing(18)
+        self.setLayout(self.layout)
+
+        self.data_notice = QLabel(
+            "Responses include transaction summaries and up to 200 recent "
+            "transactions, which are sent to OpenAI."
+        )
+        self.data_notice.setWordWrap(True)
+        self.layout.addWidget(self.data_notice)
+
+        self.prompt_input = QLineEdit()
+        self.prompt_input.setPlaceholderText("Ask about your transactions...")
+        self.layout.addWidget(self.prompt_input)
+
+        button_row = QHBoxLayout()
+        button_row.addStretch()
+        submit_button = QPushButton("Submit")
+        submit_button.setObjectName("PrimaryButton")
+        submit_button.clicked.connect(self.submit_prompt)
+        button_row.addWidget(submit_button)
+        self.layout.addLayout(button_row)
+
+        self.response_label = QLabel("")
+        self.response_label.setWordWrap(True)
+        self.layout.addWidget(self.response_label)
+
+    def submit_prompt(self):
+        prompt = self.prompt_input.text()
+        if not prompt:
+            QMessageBox.warning(self, "Error", "Please enter a prompt.")
+            return
+
+        try:
+            response = hlp.get_ai_response(prompt)
+        except (OpenAIError, RuntimeError, ValueError) as exc:
+            QMessageBox.critical(self, "AI Request Failed", str(exc))
+            return
+        self.response_label.setText(response)
 
 class AddTransactionForm(QWidget):
     def __init__(self):
@@ -395,6 +442,15 @@ class FinanceManager(QMainWindow):
         button_group_layout.addWidget(init_button)
         init_button.clicked.connect(self.init_db)
 
+        analysis_button = QPushButton("AI Assistant", self)
+        analysis_button.setObjectName("PrimaryButton")
+        analysis_button.setMinimumHeight(40)
+        analysis_button.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+        )
+        button_group_layout.addWidget(analysis_button)
+        analysis_button.clicked.connect(self.show_ai_assistant)
+
         add_button = QPushButton("Add Transaction", self)
         add_button.setMinimumHeight(40)
         add_button.setSizePolicy(
@@ -439,6 +495,10 @@ class FinanceManager(QMainWindow):
     def plot_interest(self):
         self.interest_ui = InterestSetup()
         self.interest_ui.show()
+
+    def show_ai_assistant(self):
+        self.ai_assistant = AIAssistant()
+        self.ai_assistant.show()
 
 
 if __name__ == "__main__":
