@@ -8,8 +8,9 @@ This app allows you to manage your daily transactions directly from the terminal
 1. [Features](#features) 
 2. [Prerequisites](#prerequisites)
 3. [Installation](#installation)
-4. [Usage](#usage)
-5. [Project Structure](#project-structure)
+4. [Docker GUI](#docker-gui)
+5. [Usage](#usage)
+6. [Project Structure](#project-structure)
 
 ## Features
 - **Transaction Manager:** Add income and expenses with descriptions and custom dates.
@@ -45,6 +46,40 @@ source venv/bin/activate
 3.  **Install dependencies:**
 ```bash
 pip install -r requirements.txt
+```
+
+## Docker GUI
+Use Docker Desktop to run the PyQt GUI in a virtual desktop. From the project root, build the image and create a named volume for the SQLite database:
+
+```powershell
+docker build -t finance-app .
+docker volume create finance-data
+```
+
+Start the app:
+
+```powershell
+docker run --rm -p 127.0.0.1:6080:6080 -v finance-data:/app/database finance-app
+```
+
+Open [http://localhost:6080/vnc.html?autoconnect=true&resize=scale](http://localhost:6080/vnc.html?autoconnect=true&resize=scale) in a browser. The app opens maximized on a 1920x1080 virtual desktop. The port is bound to localhost only, and the named volume keeps the SQLite database when the container stops. Press `Ctrl+C` in the terminal to stop it.
+
+If port 6080 is already in use, list the container using it:
+
+```powershell
+docker ps --filter "publish=6080"
+```
+
+The output includes `CONTAINER ID` and `NAMES`; use either value to stop it:
+
+```powershell
+docker stop CONTAINER_NAME_OR_ID
+```
+
+Alternatively, publish a different host port, such as `6081`, and open `http://localhost:6081/vnc.html`:
+
+```powershell
+docker run --rm -p 127.0.0.1:6081:6080 -v finance-data:/app/database finance-app
 ```
 
 ## Usage

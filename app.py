@@ -550,5 +550,5 @@ if __name__ == "__main__":
         """
     )
     window = FinanceManager()
-    window.show()
+    window.showMaximized()
     sys.exit(app.exec())
